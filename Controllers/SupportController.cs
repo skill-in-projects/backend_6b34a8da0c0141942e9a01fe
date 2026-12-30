@@ -12,14 +12,6 @@ public class SupportController : ControllerBase
 
     public SupportController(SupportStore store) => _store = store;
 
-    [HttpGet("search")]
-    public Task<IActionResult> Search([FromQuery] string? q) => Respond(async () =>
-    {
-        var query = (q ?? "").Trim();
-        if (query.Length == 0) return Ok(new List<SearchHit>());
-        return Ok(await _store.SearchAsync(query));
-    });
-
     [HttpGet("customers/{id:int}")]
     public Task<IActionResult> GetCustomer(int id) => Respond(async () =>
     {

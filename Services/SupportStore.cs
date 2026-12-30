@@ -46,16 +46,15 @@ public class SupportStore
             ('Export to CSV drops columns', 'Doc Capture', 'Open', 'Medium', 'Kestrel Retail', 'Custom fields are missing from the export file.', '');
         """;
 
-    // One query over both tables. A match is a word found in the name, product or region of a customer,
-    // or in the title, product or summary of a ticket.
+    // One query over both tables. A match is a word found in the name of a customer or the title of a ticket.
     private const string SearchSql = """
-        SELECT 'customer' AS kind, id, name AS title, product || ' · ' || region AS subtitle
+        SELECT 'customer' AS kind, id, name AS title, product || ' · ' || region AS subtitle, 'Name' AS match_field
         FROM public.support_customers
-        WHERE name ILIKE @pattern OR product ILIKE @pattern OR region ILIKE @pattern
+        WHERE name ILIKE @pattern
         UNION ALL
-        SELECT 'ticket', id, title, product || ' · ' || status
+        SELECT 'ticket', id, title, product || ' · ' || status, 'Title'
         FROM public.support_tickets
-        WHERE title ILIKE @pattern OR product ILIKE @pattern OR summary ILIKE @pattern
+        WHERE title ILIKE @pattern
         LIMIT 50;
         """;
 
@@ -82,7 +81,8 @@ public class SupportStore
             var hits = new List<SearchHit>();
             while (await reader.ReadAsync())
             {
-                hits.Add(new SearchHit(reader.GetString(0), reader.GetInt32(1), reader.GetString(2), reader.GetString(3)));
+                hits.Add(new SearchHit(reader.GetString(0), reader.GetInt32(1), reader.GetString(2), reader.GetString(3),
+                    reader.GetString(4)));
             }
             return hits;
         });
